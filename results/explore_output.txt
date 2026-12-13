@@ -1,0 +1,75 @@
+Total files: 5000
+data/docs/confluence/dsid_0dd4dcc98daa4a81896c79c0ca232a30__service-traffic-topology-and-adaptive-shaping-guide-2026.txt 8825 bytes
+data/docs/confluence/dsid_8b58fca07ca34699bb2cce932e3dd24d__forensic-ready-compliance-playbook-for-emergency-deployments-2025.txt 10835 bytes
+data/docs/confluence/dsid_64e231c0e0d54447a5168e2da24bd3be__field-handoff-tenant-surgery-and-safe-cutover-playbook-2027.txt 10009 bytes
+data/docs/confluence/dsid_bbe88e43700e44b4897c8757a039eb81__adr-structured-embeddings-and-streaming-contract-2026.txt 8258 bytes
+data/docs/confluence/dsid_0e0ac7276c864c63a02586fa07ae85e1__latency-regression-tokenizer-update-2026-01-27.txt 2277 bytes
+
+First file preview:
+Service Traffic Topology and Adaptive Shaping Guide
+
+Overview
+
+This guide documents the platform-level approach for mapping service traffic topology and applying an adaptive request-shaping layer to guarantee latency SLOs, control cost exposure, and preserve fairness across tenants and feature priorities. It covers topology discovery, shaping algorithm design, configuration examples, dashboards and alerting, an operational runbook for degraded conditions, retrospective observations from the Q4 2025 trial, and a short roadmap for next steps.
+
+Motivation and goals
+
+- Problem: Multi-tenant inference traffic causes unpredictable tail latency and sudden cost spikes when bursty workloads align with cold caches or concentrated GPU affinity.
+- Goals:
+  - Keep 99th percentile inference latency below configured SLOs per tenant (default 500ms for interactive endpoints).
+  - Limit per-tenant burst cost to committed budget (burst credit model).
+  - Prevent head-of-line (HOL) blocking between latency-sensitive and batch/background workloads.
+  - Provide operators clear observability and safe rollbacks.
+
+Scope and assumptions
+
+- Applies to all platform ingress proxies and the request router layer that makes placement decisions.
+- Assumes existing tokenized SLI metrics (p95/p99 latency, token cost, KV cache hit rate) are available per-tenant and per-model.
+- Does not replace model-level QoS (quantization/cost tuning) but complements it by shaping at the network/runtime boundary.
+
+Design summ
+
+First 3 questions:
+{
+  "question_id": "qst_0001",
+  "question_type": "basic",
+  "source_types": [
+    "github"
+  ],
+  "question": "What are the default size limits for file uploads and total request size for the new multipart upload support on the OpenAI-compatible API endpoints?",
+  "expected_doc_ids": [
+    "dsid_ae068ee4aa9640159427cd941bef0238"
+  ],
+  "gold_answer": "The default limits are 10 MiB per file (max_file_size) and 50 MiB total per request (max_total_request_size) for multipart uploads on the OpenAI-compatible endpoints.",
+  "answer_facts": [
+    "The default per file upload size limit (max_file_size) for multipart uploads on OpenAI-compatible endpoints is 10 MiB.",
+    "The default total request size limit (max_total_request_size) for multipart uploads on OpenAI-compatible endpoints is 50 MiB."
+  ]
+}
+{
+  "question_id": "qst_0002",
+  "question_type": "basic",
+  "source_types": [
+    "github"
+  ],
+  "question": "What is the name of the new metric added so SRE can track when server-side streaming sessions get finalized due to hitting the time limit?",
+  "expected_doc_ids": [
+    "dsid_9550250a59e74f1bbd5612480b2e7100"
+  ],
+  "gold_answer": "The new metric is `stream.timebox_finalized` (with labels for route and model).",
+  "answer_facts": [
+    "The new metric added is named stream.timebox_finalized",
+    "The metric stream.timebox_finalized includes labels for route and model"
+  ]
+}
+{
+  "question_id": "qst_0003",
+  "question_type": "basic",
+  "source_types": [
+    "linear"
+  ],
+  "question": "What are the acceptance criteria for the project introducing an algorithm to generate interactive UI color states and a Kappa-style elevation scale for dense table and grid components?",
+  "expected_doc_ids": [
+    "dsid_3fd6af404fae48e6b8ea5a57875ef78f"
+  ],
+  "gold_answer": "The acceptance criteria are: (1) deliver a stable design JSON token spec including the base palette, interactive derivative tokens (e.g., color.interactive.primary.hover), and elevation.kappa.0-6 with explicit shadow parameters; (2) land an implementation-ready tokens PR in the frontend repo, with DataGrid and Table consuming the new tokens behind a feature flag; (3) pass accessibility contrast checks for all interactive states (3:1 where applicable and 4.5:1 for primary actionable text); (4) add per-component visual regression snapshots/tolerances with no regressions beyond approved deltas; (5) update 
